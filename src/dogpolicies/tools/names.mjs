@@ -131,7 +131,9 @@ export function resolveName(gaz, text, { exact: exactOnly = false } = {}) {
     exact("area") ??
     exact("city") ??
     exact("county") ??
-    towns.find((t) => t.kind === "area" && t.id === name) ??
+    towns.find(
+      (t) => t.kind === "area" && (t.id === name || (t.id && nameKey(t.id) === name)),
+    ) ??
     region(gaz, name, state) ??
     airport(gaz, name, state) ??
     neighborhood(gaz, name, state);
@@ -154,7 +156,7 @@ export function findAirport(gaz, text) {
 /** A region ("Central Valley", "central-valley") as a scope of its member places; its center is their middle. */
 function region(gaz, name, state) {
   const r = gaz.regions.find(
-    (x) => x.name.toLowerCase() === name || x.id.replace(/-/g, " ") === name,
+    (x) => nameKey(x.name) === name || nameKey(x.id) === name,
   );
   if (!r || r.lat == null) return null;
   if (state && !r.states.includes(state)) return null;

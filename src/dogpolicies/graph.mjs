@@ -56,6 +56,10 @@ const Snapshot = z.looseObject({
     .default([]),
   places: z.array(Place).min(1),
   brands: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+  airlines: z
+    .array(z.looseObject({ id: z.string(), name: z.string() }))
+    .optional()
+    .default([]),
   answers: z.array(
     z.looseObject({
       slug: z.string(),
@@ -115,6 +119,7 @@ export function trustSnapshot(raw) {
     throw new Error("snapshot rejected: not the shape this server reads");
   raw.areas ??= [];
   raw.towns ??= [];
+  raw.airlines ??= [];
   return raw;
 }
 
@@ -127,6 +132,8 @@ export function hydrate(snapshot) {
   for (const p of snapshot.places)
     for (const r of p.rule_records) ruleIndex.set(r.id, { place: p, rule: r });
   const brandById = new Map(snapshot.brands.map((b) => [b.id, b]));
+  const airlines = snapshot.airlines ?? [];
+  const airlineById = new Map(airlines.map((a) => [a.id, a]));
   const answerBySlug = new Map(snapshot.answers.map((a) => [a.slug, a]));
   const routes = Object.fromEntries(
     Object.entries(snapshot.routes).map(([id, r]) => [
@@ -158,6 +165,9 @@ export function hydrate(snapshot) {
     placeById,
     ruleIndex,
     brandById,
+    airlines,
+    airlineById,
+    airlineIds: airlines.map((a) => a.id),
     answerBySlug,
     routes,
     get events() {

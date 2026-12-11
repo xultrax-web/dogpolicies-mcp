@@ -79,10 +79,16 @@ Returns every rule with display text and rule ids, each source with URL, publish
   outputSchema: PlaceDetail,
   annotations: READ_ONLY,
   handler: async ({ id, response_format }) => {
-    // an id, or the place's exact name when an assistant passes the name instead (only when one place has it)
+    // an id, or the place's exact name or verified alias when an assistant passes the name instead (only when one place has it)
+    const nameKey = (s) =>
+      s.trim().toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ");
     const byName = () => {
-      const key = id.trim().toLowerCase();
-      const hits = ctx.graph.places.filter((x) => x.name.toLowerCase() === key);
+      const key = nameKey(id);
+      const hits = ctx.graph.places.filter(
+        (x) =>
+          nameKey(x.name) === key ||
+          (x.aliases ?? []).some((a) => nameKey(a) === key),
+      );
       return hits.length === 1 ? hits[0] : null;
     };
     let p = (isSafeId(id) ? ctx.graph.placeById.get(id) : null) ?? byName();

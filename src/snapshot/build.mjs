@@ -45,6 +45,55 @@ function vetRecord(v) {
   });
 }
 
+/** An airline pet policy as the tools read it (decision 150). */
+function airlineRecord(a, { abs }) {
+  const sourceList = Object.entries(a.sources).map(([key, s]) =>
+    clean({
+      key,
+      url: s.url,
+      publisher: s.publisher,
+      title: s.title,
+      captured_at: s.capturedAt,
+      quote: s.quote,
+      read_method: s.readMethod,
+    }),
+  );
+  return clean({
+    id: a.id,
+    name: a.name,
+    iata: a.iata,
+    aliases: a.aliases ?? [],
+    website: a.website,
+    applies_to: a.scope,
+    verification_status: a.verificationStatus,
+    browser_check_only: Boolean(a.browserCheckOnly),
+    answer: a.headline,
+    cabin_fee_usd: a.facts?.cabinFeeUsd?.value?.amount ?? null,
+    cabin_fee_note: a.facts?.cabinFeeUsd?.value?.note ?? null,
+    carrier_soft_in: a.facts?.carrierSoftIn?.value ?? null,
+    carrier_hard_in: a.facts?.carrierHardIn?.value ?? null,
+    cabin_weight_limit_lb: a.facts?.cabinWeightLimitLb?.value?.maxLb ?? null,
+    cabin_weight_note: a.facts?.cabinWeightLimitLb?.value?.note ?? null,
+    cargo_available: a.facts?.cargoChecked?.value?.available ?? null,
+    large_dog_cabin: Boolean(a.facts?.largeDogCabin),
+    large_dog_note: a.facts?.largeDogCabin?.value ?? null,
+    facts: (a.rows ?? []).map((r) =>
+      clean({
+        key: r.key,
+        label: r.label,
+        value: r.display,
+        note: r.note ?? null,
+        source_url: a.sources[r.source]?.url ?? a.website,
+      }),
+    ),
+    unverified: a.unverified ?? [],
+    sources: sourceList,
+    source_urls: [...new Set(sourceList.map((s) => s.url))],
+    verified_at: a.verifiedAt,
+    url: abs(`/airlines/${a.id}/`),
+  });
+}
+
 function placeRecord(
   p,
   { regionName, areaName, tagsOf, abs, placePath, ruleJson },
@@ -54,6 +103,7 @@ function placeRecord(
     id: p.id,
     uid: p.uid,
     name: p.name,
+    aliases: p.aliases?.length ? p.aliases : undefined,
     type: p.type,
     alsoTypes: p.alsoTypes,
     city: p.city ?? null,
@@ -308,6 +358,8 @@ export function buildSnapshot(graph, deps) {
     towns: gazetteerTowns(graph),
     places: graph.places.map((p) => placeRecord(p, ctx)),
     brands: graph.brands.map((b) => brandRecord(b, ctx)),
+    // U.S. airline pet policies (decision 150): each fact from the carrier's official page.
+    airlines: (graph.airlines ?? []).map((a) => airlineRecord(a, ctx)),
     // Emergency animal hospitals (R-29, 0.6.0): where and when, from each hospital's own page.
     vets: (graph.vets ?? []).map(vetRecord),
     // An answer whose items are emergency hospitals (the Lake Tahoe holiday

@@ -6,6 +6,8 @@ import { searchPlaces } from "./search-places.mjs";
 import { getPlace } from "./get-place.mjs";
 import { findHotels } from "./find-hotels.mjs";
 import { getBrandPolicy } from "./get-brand-policy.mjs";
+import { getAirlinePolicy } from "./get-airline-policy.mjs";
+import { compareAirlines } from "./compare-airlines.mjs";
 import { browseAnswers } from "./browse-answers.mjs";
 import { routeStops } from "./route-stops.mjs";
 import { getRule } from "./get-rule.mjs";
@@ -48,6 +50,8 @@ export const tools = [
   planTrip,
   findHotels,
   getBrandPolicy,
+  getAirlinePolicy,
+  compareAirlines,
   browseAnswers,
   routeStops,
   i5Corridor,

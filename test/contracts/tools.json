@@ -447,6 +447,116 @@
     "since": "0.1.0",
     "deprecated": null
   },
+  "dogpolicies_get_airline_policy": {
+    "title": "Get airline pet policy",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [
+        "airline"
+      ],
+      "properties": [
+        "airline",
+        "response_format"
+      ]
+    },
+    "output": {
+      "required": [
+        "answer",
+        "as_of",
+        "attribution_text",
+        "attribution_url",
+        "facts",
+        "iata",
+        "id",
+        "license",
+        "name",
+        "source_urls",
+        "unverified",
+        "url",
+        "verification_status",
+        "verified_at"
+      ],
+      "properties": [
+        "accepted",
+        "answer",
+        "as_of",
+        "attribution_text",
+        "attribution_url",
+        "code",
+        "did_you_mean",
+        "facts",
+        "iata",
+        "id",
+        "license",
+        "message",
+        "name",
+        "nearest",
+        "next",
+        "outcome",
+        "resolved_from",
+        "source_urls",
+        "unverified",
+        "url",
+        "verification_status",
+        "verified_at"
+      ]
+    },
+    "since": "0.7.0",
+    "deprecated": null
+  },
+  "dogpolicies_compare_airlines": {
+    "title": "Compare U.S. airline pet policies",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "input": {
+      "required": [],
+      "properties": [
+        "airlines",
+        "cargo_only",
+        "dog_weight_lb",
+        "large_dog_cabin",
+        "max_fee_usd",
+        "response_format"
+      ]
+    },
+    "output": {
+      "required": [
+        "airlines",
+        "as_of",
+        "attribution_text",
+        "attribution_url",
+        "count",
+        "license"
+      ],
+      "properties": [
+        "accepted",
+        "airlines",
+        "as_of",
+        "attribution_text",
+        "attribution_url",
+        "code",
+        "count",
+        "did_you_mean",
+        "license",
+        "message",
+        "nearest",
+        "next",
+        "outcome",
+        "resolved_from"
+      ]
+    },
+    "since": "0.7.0",
+    "deprecated": null
+  },
   "dogpolicies_browse_answers": {
     "title": "Browse answered questions",
     "annotations": {

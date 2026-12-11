@@ -13,9 +13,11 @@ import {
   locationSchema,
   matchesText,
   pageSchema,
+  resolveTown,
   stayCriteriaSchema,
   summary,
 } from "./common.mjs";
+import { isKind } from "../stay.mjs";
 import { flag, idChoice } from "./tolerant.mjs";
 import { parseQuery } from "./query-words.mjs";
 import {
@@ -98,15 +100,28 @@ Examples:
       response_format,
     } = args;
     const today = ctx.today();
-    // a query that is exactly an airport ("LAX", "Harry Reid") is a place: hotels within its radius
+    // a query that is exactly an airport ("LAX", "Harry Reid") is a place: hotels within its radius;
+    // a query that is an exact area or region ("lake-tahoe", "Lake Tahoe", "east-bay", "central-valley")
+    // filters by that area or region rather than matching literal text on hotel names/cities.
     const airport = !args.near && query ? airportPoint(query) : null;
+    const areaOrRegion =
+      !airport && query && !args.area && !args.region && !args.near
+        ? resolveTown(ctx.graph, query, { exact: true })
+        : null;
+    const scopeLoc =
+      areaOrRegion?.kind === "area"
+        ? { area: areaOrRegion.id }
+        : areaOrRegion?.kind === "region"
+          ? { region: areaOrRegion.id }
+          : null;
     let hotels = ctx.graph.places.filter(
-      (p) => p.type === "lodging" && (airport || matchesText(p, query)),
+      (p) =>
+        isKind(p, "lodging") && (airport || scopeLoc || matchesText(p, query)),
     );
     if (brand) hotels = hotels.filter((p) => p.brand_id === brand);
     const located = filterByLocation(
       hotels,
-      airport ? { ...args, near: airport } : args,
+      airport ? { ...args, near: airport } : scopeLoc ? { ...args, ...scopeLoc } : args,
     );
     const criteria = {
       weightLb: dog_weight_lb,

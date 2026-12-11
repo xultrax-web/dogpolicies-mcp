@@ -319,8 +319,13 @@ export function outsidePointFields(graph, point) {
 
 // ---- Off topic: what DogPolicies is not for ----
 
+// Flight pet-policy queries are in scope (decision 150); flight prices,
+// schedules, tickets and boarding passes stay off-topic.
+const PET_POLICY_SIGNAL =
+  /\b(pet|pets|dog|dogs|puppy|puppies|cat|cats|carrier|kennel|cargo|cabin|service animal|service dog|esa|emotional support|policy|policies)\b/;
+
 const TOPICS = [
-  ["flights", /\b(flights?|airfares?|airlines?|plane tickets?|boarding pass)\b/, "flights or airfares", 'Where are the pet relief areas at SFO? (dogpolicies_near with place="SFO")'],
+  ["flights", /\b(flights?|airfares?|airlines?|plane tickets?|boarding pass)\b/, "flight prices, schedules or bookings (it has airline pet policies)", 'What is Alaska Airlines\' pet policy? (dogpolicies_get_airline_policy with airline="Alaska Airlines")'],
   ["car rental", /\b(car rentals?|rental cars?|rent a car|car hire)\b/, "car rentals", 'Which hotels in Monterey take a 70 lb dog? (dogpolicies_find_hotels with county="Monterey", dog_weight_lb=70)'],
   ["weather", /\b(weather|forecasts?|temperatures?)\b/, "weather forecasts", "Are there chain controls on I-80 over Donner Pass? (dogpolicies_road_conditions with route=\"i-80\")"],
   ["prices", /^(cheap|cheapest|deals?|discounts?|coupons?|prices?|pricing|affordable|bargains?|room rates?)( (cheap|cheapest|deals?|discounts?|coupons?|prices?|pricing|affordable|bargains?|room rates?))*$/, "room rates or deals (it has pet fees)", 'Which Monterey hotels charge under $50 in pet fees for my dog? (dogpolicies_find_hotels with county="Monterey", max_total_fee=50)'],
@@ -331,8 +336,12 @@ const ALWAYS = 'Can I bring my dog to Carmel Beach? (dogpolicies_search_places w
 export function offTopic(text) {
   if (typeof text !== "string") return null;
   const k = keyOf(text);
-  for (const [topic, re, words, example] of TOPICS)
-    if (re.test(k)) return { topic, words, example };
+  for (const [topic, re, words, example] of TOPICS) {
+    if (re.test(k)) {
+      if (topic === "flights" && PET_POLICY_SIGNAL.test(k)) continue;
+      return { topic, words, example };
+    }
+  }
   return null;
 }
 

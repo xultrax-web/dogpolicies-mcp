@@ -55,20 +55,36 @@ export const OFF_LEASH = new Set([
 
 export const norm = (s) => (s ?? "").toLowerCase();
 
-// Words of a name or query: lowercase letters and digits, split on everything else, so
-// "Carmel-by-the-Sea" reads as carmel by the sea and "Rosie's" as rosie s.
-const wordsOf = (s) => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+// Words of a name or query: lowercase letters and digits, apostrophes stripped
+// so "Sorensen's" and "sorensens" match identically, split on everything else so
+// "Carmel-by-the-Sea" reads as carmel by the sea.
+const wordsOf = (s) =>
+  norm(s)
+    .replace(/[’']/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+const placeWordsCache = new WeakMap();
+function placeWords(p) {
+  let cached = placeWordsCache.get(p);
+  if (!cached) {
+    const aliasText = p.aliases?.length ? ` ${p.aliases.join(" ")}` : "";
+    cached = wordsOf(
+      `${p.name}${aliasText} ${p.city ?? ""} ${p.county ?? ""} ${p.brand ?? ""}`,
+    );
+    placeWordsCache.set(p, cached);
+  }
+  return cached;
+}
 
 /**
- * Every word of the query starts a word of the place's name, city, county or brand.
+ * Every word of the query starts a word of the place's name, aliases, city, county or brand.
  * Word starts, not substrings: "Reno" must not find Moreno Valley, while "carm" still
  * finds Carmel and "motel 6" finds Motel 6.
  */
 export const matchesText = (p, query) => {
   if (!query) return true;
-  const hay = wordsOf(
-    `${p.name} ${p.city ?? ""} ${p.county ?? ""} ${p.brand ?? ""}`,
-  );
+  const hay = placeWords(p);
   return wordsOf(query).every((word) => hay.some((h) => h.startsWith(word)));
 };
 
@@ -119,6 +135,7 @@ export function summary(p, today, extra = {}) {
     id: p.id,
     uid: p.uid,
     name: p.name,
+    ...(p.aliases?.length ? { aliases: p.aliases } : {}),
     type: p.type,
     // Other kinds it also is: a campground that also rents cabins.
     ...(p.alsoTypes ? { also_types: p.alsoTypes } : {}),
@@ -563,6 +580,7 @@ export function airportPoint(text) {
 const compact = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
 const tokens = (s) =>
   norm(s)
+    .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .split(" ")
     .filter((w) => w.length >= 3);
@@ -679,8 +697,9 @@ export function suggestPlaces(graph, text, n = 5) {
   const askedCompact = compact(text);
   const scored = [];
   for (const p of graph.places) {
-    const hay = tokens(`${p.name} ${p.city ?? ""} ${p.county ?? ""}`);
-    const nameTokens = tokens(p.name);
+    const aliasText = (p.aliases ?? []).join(" ");
+    const hay = tokens(`${p.name} ${aliasText} ${p.city ?? ""} ${p.county ?? ""}`);
+    const nameTokens = tokens(`${p.name} ${aliasText}`);
     const hits = askedTokens.filter((w) => hay.includes(w)).length;
     const nameHits = askedTokens.filter((w) => nameTokens.includes(w)).length;
     let score = null;
@@ -693,6 +712,9 @@ export function suggestPlaces(graph, text, n = 5) {
       const d = Math.min(
         editDistance(compact(p.id), askedCompact, limit),
         editDistance(compact(p.name), askedCompact, limit),
+        ...(p.aliases ?? []).map((a) =>
+          editDistance(compact(a), askedCompact, limit),
+        ),
       );
       if (d <= limit) score = Math.min(score ?? Infinity, 1 + d / 10);
     }
@@ -1035,6 +1057,114 @@ export const AIRPORTS = [
       "las vegas international airport",
       "vegas airport",
     ],
+  },
+  {
+    code: "RDD",
+    name: "Redding Regional Airport",
+    county: "Shasta",
+    state: "CA",
+    lat: 40.509,
+    lon: -122.2934,
+    aliases: ["redding airport", "redding municipal airport"],
+  },
+  {
+    code: "ACV",
+    name: "California Redwood Coast-Humboldt County Airport",
+    county: "Humboldt",
+    state: "CA",
+    lat: 40.9781,
+    lon: -124.1086,
+    aliases: ["arcata airport", "eureka airport", "arcata eureka airport", "humboldt county airport"],
+  },
+  {
+    code: "BFL",
+    name: "Meadows Field Airport",
+    county: "Kern",
+    state: "CA",
+    lat: 35.4336,
+    lon: -119.0568,
+    aliases: ["bakersfield airport", "meadows field"],
+  },
+  {
+    code: "SCK",
+    name: "Stockton Metropolitan Airport",
+    county: "San Joaquin",
+    state: "CA",
+    lat: 37.8942,
+    lon: -121.2383,
+    aliases: ["stockton airport", "stockton metro airport"],
+  },
+  {
+    code: "SMX",
+    name: "Santa Maria Public Airport",
+    county: "Santa Barbara",
+    state: "CA",
+    lat: 34.8989,
+    lon: -120.4575,
+    aliases: ["santa maria airport"],
+  },
+  {
+    code: "SBD",
+    name: "San Bernardino International Airport",
+    county: "San Bernardino",
+    state: "CA",
+    lat: 34.0954,
+    lon: -117.2349,
+    aliases: ["san bernardino airport"],
+  },
+  {
+    code: "BIH",
+    name: "Eastern Sierra Regional Airport",
+    county: "Inyo",
+    state: "CA",
+    lat: 37.3731,
+    lon: -118.3636,
+    aliases: ["bishop airport", "eastern sierra airport"],
+  },
+  {
+    code: "CEC",
+    name: "Del Norte County Regional Airport",
+    county: "Del Norte",
+    state: "CA",
+    lat: 41.7802,
+    lon: -124.2365,
+    aliases: ["crescent city airport", "jack mcnamara field"],
+  },
+  {
+    code: "MCE",
+    name: "Merced Yosemite Regional Airport",
+    county: "Merced",
+    state: "CA",
+    lat: 37.2847,
+    lon: -120.514,
+    aliases: ["merced airport", "merced regional airport"],
+  },
+  {
+    code: "IPL",
+    name: "Imperial County Airport",
+    county: "Imperial",
+    state: "CA",
+    lat: 32.8342,
+    lon: -115.5787,
+    aliases: ["imperial airport", "el centro airport", "boley field"],
+  },
+  {
+    code: "CRQ",
+    name: "McClellan-Palomar Airport",
+    county: "San Diego",
+    state: "CA",
+    lat: 33.1283,
+    lon: -117.2801,
+    aliases: ["palomar airport", "carlsbad airport", "cld", "cld airport"],
+  },
+  {
+    code: "EKO",
+    name: "Elko Regional Airport",
+    county: "Elko",
+    state: "NV",
+    lat: 40.8249,
+    lon: -115.7917,
+    aliases: ["elko airport"],
   },
 ];
 

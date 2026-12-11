@@ -143,8 +143,18 @@ Examples:
         );
       return filterByLocation(items, loc);
     };
-    // The words as given first: a name that matches is never second-guessed.
-    let located = run((p) => matchesText(p, query), null, false);
+    // An exact area or region query ("lake-tahoe", "Lake Tahoe", "east-bay",
+    // "central-valley") resolves to its members directly; otherwise match the
+    // words as given first so a name that matches is never second-guessed.
+    const scopeTown =
+      !loc.area && !loc.region && !loc.near && query
+        ? resolveTown(ctx.graph, query, { exact: true })
+        : null;
+    const isAreaOrRegion =
+      scopeTown && (scopeTown.kind === "area" || scopeTown.kind === "region");
+    let located = isAreaOrRegion
+      ? run(inTown(scopeTown), null, false)
+      : run((p) => matchesText(p, query), null, false);
     // Nothing by that name: a question about somewhere outside California and
     // Nevada, or about something other than dogs, is said so before any looser
     // reading offers unrelated California places.

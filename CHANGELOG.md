@@ -10,6 +10,38 @@ The data inside the package has its own date (`as_of` in every result). A
 new package version ships a new snapshot; the server also refreshes from the
 site on its own when the network allows.
 
+## 0.6.2 - 2026-12-11
+
+U.S. airline pet policies arrive as two new tools, every commercial airport in California and Nevada is known, and
+names people actually type (hyphenated area slugs, a place's former name) now find what they mean.
+
+Added
+
+- `dogpolicies_get_airline_policy`: one U.S. airline's pet policy (in-cabin fee, carrier dimensions, weight limit,
+  cargo, breed rules, service animals, booking steps), each fact quoting the airline's own page with its check date.
+- `dogpolicies_compare_airlines`: airlines side by side (one-way in-cabin fee, carrier size, weight limit, cargo,
+  large-dog cabin options). 15 airlines: American, Delta, Southwest, United, Alaska, Hawaiian, JetBlue, Frontier,
+  Allegiant, Sun Country, Breeze, Avelo, JSX and Cape Air read from their own pages; Spirit's site could not be
+  reached, so it is listed as not verified with no guessed facts.
+- Flight pet-policy questions are answered; flight prices, fares, schedules and bookings are still off topic.
+
+Changed
+
+- All 30 airports with scheduled passenger service in California (27) and Nevada (3) are known by code and name (was
+  18); 22 have a pet relief area quoted from the airport's own site.
+- Hyphenated area and region slugs (`lake-tahoe`, `east-bay`, `central-valley`, `big-sur`) resolve like their spaced
+  names in every tool that takes a place, and `find_hotels` / `search_places` treat an exact area or region as a
+  filter rather than text to match.
+- Places carry official former and local names (`aliases`), and lookups match them, apostrophes ignored: "Squaw
+  Valley" finds Palisades Tahoe, "Harveys Lake Tahoe" and "Hard Rock Lake Tahoe" find the casinos' current names,
+  "Sorensen's Resort" finds Desolation Hotel Hope Valley.
+
+Data
+
+- Snapshot of 2026-12-11: 4,624 places (was 4,612), including Heavenly Inn South Lake Tahoe, Hampton Inn & Suites
+  Carson City and 10 new airport relief-area records. United's record no longer carries an unsourced carrier-height
+  note.
+
 ## 0.6.1 - 2026-11-21
 
 The trip card gets a real map, and the data grows by 350 places: chain hotels read one by one from their own pages,

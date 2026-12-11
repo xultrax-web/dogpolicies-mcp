@@ -13,6 +13,8 @@ export const EXAMPLES = Object.freeze({
     max_total_fee: 50,
   },
   dogpolicies_get_brand_policy: { brand: "motel-6" },
+  dogpolicies_get_airline_policy: { airline: "Delta Air Lines" },
+  dogpolicies_compare_airlines: { max_fee_usd: 150 },
   dogpolicies_browse_answers: { slug: "off-leash-dog-beaches-california" },
   dogpolicies_route_stops: {
     route: "I-5",

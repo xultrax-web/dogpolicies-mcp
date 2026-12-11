@@ -19,6 +19,7 @@ DogPolicies holds published dog rules for California and Nevada (Nevada is thin)
 - What can my dog do in a town, neighborhood or region: `dogpolicies_near`.
 - Are dogs allowed at a named place, or which parks, beaches or patios match a filter: `dogpolicies_search_places`, then `dogpolicies_get_place` for the full rule and source.
 - Which hotel takes my dog, and the pet fee for the stay: `dogpolicies_find_hotels` (weight, dogs, nights, fee budget). One chain's policy: `dogpolicies_get_brand_policy`.
+- What is a U.S. airline's pet policy (in-cabin fee, carrier size, weight limit, cargo, breed rules, large-dog cabin option): `dogpolicies_get_airline_policy` for one carrier, or `dogpolicies_compare_airlines` side by side.
 - A whole trip with places to stay, things to do and food: `dogpolicies_plan_trip`.
 - Which of two or more places is better for my dog: `dogpolicies_compare_places`. A ready-made list such as California national parks that allow dogs: `dogpolicies_browse_answers`.
 - Where to stop on a drive: `dogpolicies_route_stops` for any listed highway by mile and direction. On I-5 also `dogpolicies_i5_corridor` (by stretch) and `dogpolicies_i5_conditions`.

@@ -13,14 +13,21 @@ export const TOWN_RADIUS_MILES = 15;
 
 const lower = (s) => (s ?? "").toLowerCase();
 
-/** Words in a place's own text: name, city, county, brand. */
+/** Words in a place's own text: name, aliases, city, county, brand. */
 export const placeText = (p) =>
-  lower(`${p.name} ${p.city ?? ""} ${p.county ?? ""} ${p.brand ?? ""}`);
+  lower(
+    `${p.name} ${(p.aliases ?? []).join(" ")} ${p.city ?? ""} ${p.county ?? ""} ${p.brand ?? ""}`,
+  );
+
+const stripApostrophes = (s) => String(s ?? "").replace(/[’']/g, "");
 
 /** Every word of `name` starts a word of the place's text ("reno" is Reno, not Moreno). */
 export const hasWords = (p, name) => {
-  const words = keyOf(placeText(p)).split(" ");
-  return name.split(" ").every((w) => words.some((x) => x.startsWith(w)));
+  const words = keyOf(stripApostrophes(placeText(p))).split(" ");
+  return keyOf(stripApostrophes(name))
+    .split(" ")
+    .filter(Boolean)
+    .every((w) => words.some((x) => x.startsWith(w)));
 };
 
 /**
